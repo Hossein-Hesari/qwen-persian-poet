@@ -1,0 +1,26 @@
+# Core fine-tuning stack (Unsloth path)
+# NOTE: On Google Colab, install commands are inside the notebooks themselves.
+# This file is for local / server usage with CUDA 12.x.
+unsloth
+unsloth_zoo
+transformers>=5.0.0        # Qwen3.5 REQUIRES transformers v5
+trl
+peft
+datasets
+accelerate
+bitsandbytes
+
+# Torch (match your CUDA version, e.g. cu121/cu124)
+torch>=2.4.0
+torchvision
+pillow
+
+# Data sources
+kagglehub                  # PersianBooks dataset from Kaggle
+huggingface_hub
+
+# Utilities
+pandas
+pyyaml
+matplotlib
+tensorboard

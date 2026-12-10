@@ -1,0 +1,81 @@
+# ============================================================
+# Qwen-Persian-Poet — training configuration
+# All values can be overridden via CLI flags of src/train_lora.py
+# ============================================================
+
+model:
+  # Official multimodal release (Apache-2.0)
+  model_id: "Qwen/Qwen3.5-4B"
+  # Unsloth pre-quantized mirror (recommended for fine-tuning)
+  unsloth_model_id: "unsloth/Qwen3.5-4B"
+  max_seq_length: 2048
+  # IMPORTANT: Unsloth docs recommend NOT using QLoRA (4-bit) for Qwen3.5
+  # (higher-than-normal quantization error on this architecture).
+  # bf16 LoRA for 4B needs ~10GB VRAM -> fits on free Colab T4 (16GB).
+  load_in_4bit: false
+  load_in_16bit: true
+
+lora:
+  r: 16
+  alpha: 16
+  dropout: 0.0
+  bias: "none"
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+  use_gradient_checkpointing: "unsloth"
+  random_state: 3407
+
+training:
+  learning_rate: 2.0e-4
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.03
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 4
+  num_train_epochs: 1
+  # Set max_steps > 0 for a quick smoke test (e.g. 200) instead of full epochs
+  max_steps: -1
+  logging_steps: 10
+  save_strategy: "steps"
+  save_steps: 500
+  optim: "adamw_8bit"
+  weight_decay: 0.01
+  seed: 3407
+  dataset_num_proc: 2
+
+dataset:
+  # Output of src/data_prep.py (or notebook 02)
+  train_file: "data/processed/train.jsonl"
+  val_file: "data/processed/val.jsonl"
+  text_field: "text"
+
+sampling:                      # used by src/data_prep.py
+  seed: 42
+  val_ratio: 0.02
+  persian_poetry_qa_max: 30000      # kakooch/persian-poetry-qa (1.37M rows)
+  persian_poems_github_max: 10000   # mohammadreza-mohammadi94/Persian-Poem-Dataset
+  persian_books_kaggle_max: 15000   # saeedtqp/persian-books-dataset (16k books)
+  collection:                       # masoudmarandi/persian-datasets collection
+    mshojaei77/merged_persian_alpaca: 12000
+    ParsBench/Persian-NoRobots: 8000
+    universitytehran/SlimOrca: 8000
+    xmanii/Maux-Persian-SFT-30k: 8000
+    fibonacciai/shahname: 8000
+
+generation:                    # inference defaults (baseline & fine-tuned)
+  max_new_tokens: 512
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  repetition_penalty: 1.1
+  enable_thinking: false       # direct answers; <think> blocks stripped anyway
+
+paths:
+  lora_output_dir: "outputs/qwen-persian-poet-lora"
+  merged_output_dir: "outputs/qwen-persian-poet-merged"
+  results_dir: "results"
